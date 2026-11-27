@@ -1,0 +1,22 @@
+- name: Fixer le nom de la machine
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Ecrire la page d'accueil
+  ansible.builtin.copy:
+    content: "{{ message }} sur {{ inventory_hostname }}\n"
+    dest: /var/www/html/index.html
+
+- name: Ajouter un en-tete HTTP
+  ansible.builtin.copy:
+    content: "add_header X-Machine {{ inventory_hostname }};\n"
+    dest: /etc/nginx/conf.d/entete.conf
+  notify: Recharger nginx
+
+- name: Installer des outils
+  ansible.builtin.apt:
+    name:
+      - tree
+      - htop
+    update_cache: true
+  when: installer_outils | bool
