@@ -1,0 +1,38 @@
+# ports.conf est depose AVANT l'installation : le module apt garde un fichier
+# de configuration deja present (--force-confold), donc Apache demarre
+# directement sur apache_port au lieu d'entrer en conflit avec nginx sur le 80.
+- name: Creer le repertoire de configuration d'Apache
+  ansible.builtin.file:
+    path: /etc/apache2
+    state: directory
+    mode: "0755"
+
+- name: Faire ecouter Apache sur le port {{ apache_port }}
+  ansible.builtin.template:
+    src: ports.conf.j2
+    dest: /etc/apache2/ports.conf
+    mode: "0644"
+  notify: Redemarrer apache2
+
+- name: Installer htop, MariaDB et Apache
+  ansible.builtin.apt:
+    name: "{{ paquets }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Placer le site par defaut d'Apache sur le port {{ apache_port }}
+  ansible.builtin.replace:
+    path: /etc/apache2/sites-available/000-default.conf
+    regexp: '<VirtualHost \*:\d+>'
+    replace: '<VirtualHost *:{{ apache_port }}>'
+  notify: Redemarrer apache2
+
+- name: Demarrer et activer MariaDB et Apache
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - mariadb
+    - apache2
