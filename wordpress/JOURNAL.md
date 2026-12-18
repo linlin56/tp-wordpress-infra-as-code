@@ -40,6 +40,11 @@ Message : `No space left on device`
 Cause : VS Code s'installe dans `/home`, qui ne fait que 81 Mo.
 Correction : déplacer son dossier dans `/opt` et faire un lien.
 
+## Erreur 9 : nom de variable réservé
+Message : `[WARNING]: Found variable using reserved name 'port'.`
+Cause : j'ai appelé une variable `port` dans le playbook, mais Ansible utilise déjà ce nom.
+Correction : la renommer `port_public`.
+
 ## Question : un seul modèle ou cinq ?
 Un seul modèle qui lance `deployer.sh` est plus simple : un clic, et pas d'erreur d'ordre.
 Mais `deployer.sh` applique avec `-auto-approve` : personne ne valide la création.
