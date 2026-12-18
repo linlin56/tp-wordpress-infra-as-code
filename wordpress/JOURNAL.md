@@ -37,7 +37,7 @@ Correction : passer en root avec `sudo -i`.
 
 ## Erreur 8 : disque plein
 Message : `No space left on device`
-Cause : VS Code s'installe dans `/home`, qui ne fait que 81 Mo.
+Cause : J'ai voulu installer VS Code remote SSH pour éditer plus facilement les fichiers que par nano.  VS Code s'installe dans `/home`, qui ne fait que 81 Mo.
 Correction : déplacer son dossier dans `/opt` et faire un lien.
 
 ## Erreur 9 : nom de variable réservé
