@@ -1,6 +1,0 @@
-# Port d'Apache : 80 est deja pris par nginx (role web)
-apache_port: 8080
-paquets:
-  - htop
-  - mariadb-server
-  - apache2

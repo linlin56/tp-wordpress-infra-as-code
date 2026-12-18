@@ -1,4 +1,0 @@
-- name: Installer htop, MariaDB et Apache
-  hosts: web
-  roles:
-    - services

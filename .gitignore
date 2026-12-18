@@ -1,2 +1,5 @@
-machines.txt
+# Seul le TP WordPress est suivi
+/*
+!/.gitignore
+!/wordpress/
 inventaire.ini
