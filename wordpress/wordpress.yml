@@ -105,6 +105,12 @@
       args:
         creates: "{{ dossier }}/wp-config.php"
 
+    - name: Accepter l'adresse utilisee par le visiteur
+      ansible.builtin.lineinfile:
+        path: "{{ dossier }}/wp-config.php"
+        insertafter: '^<\?php'
+        line: "define('WP_HOME', 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')); define('WP_SITEURL', WP_HOME);"
+
     - name: Verifier si WordPress est deja installe
       ansible.builtin.command: runuser -u www-data -- wp core is-installed --path={{ dossier }}
       register: deja_installe

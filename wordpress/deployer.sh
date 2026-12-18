@@ -23,3 +23,9 @@ ansible-playbook wordpress.yml
 
 # 5. Controler le site
 ./controle.sh
+
+# 6. Rendre le site visible sur le reseau de l'ecole
+ip=$(grep -o 'ansible_host=[0-9.]*' inventaire.ini | head -1 | cut -d= -f2)
+pkill -f "0.0.0.0:8080" || true
+ssh -fN -L 0.0.0.0:8080:localhost:80 root@"$ip" > /dev/null 2>&1
+echo "Site : http://10.205.90.100:8080"
