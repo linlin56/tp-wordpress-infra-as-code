@@ -19,3 +19,8 @@ Correction : créer `variables.tf` avec la variable `nbWp`.
 Message : `Error: Reference to undeclared resource`
 Cause : j'ai remplacé `count` par `nbWp`, mais `count` est un mot réservé d'OpenTofu.
 Correction : `count = var.nbWp` et `count.index + 1`.
+
+## Erreur 5 : clé SSH inconnue
+Message : `Host key verification failed.`
+Cause : `wp-01` est neuve, la plateforme ne connaît pas encore sa clé SSH.
+Correction : ajouter `StrictHostKeyChecking=accept-new` dans `inventaire.sh`.

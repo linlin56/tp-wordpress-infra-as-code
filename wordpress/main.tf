@@ -24,7 +24,7 @@ resource "opennebula_virtual_machine" "wordpress" {
   name        = format("wp-%02d", count.index + 1)
   cpu         = 1
   vcpu        = 1
-  memory      = 1024
+  memory      = 1536
   description = "Serveur Wordpress Caroline"
 
   disk {
