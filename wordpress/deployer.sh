@@ -2,9 +2,9 @@
 set -eu
 cd "$(dirname "$0")"
 
-# Identifiants et mots de passe, hors du depot
-source /root/.tofu-opennebula
-source /root/.wordpress-secrets
+# Identifiants et mots de passe : donnes par Semaphore, sinon lus hors du depot
+[ -n "${OPENNEBULA_PASSWORD:-}" ] || source /root/.tofu-opennebula
+[ -n "${BASE_MDP:-}" ] || source /root/.wordpress-secrets
 
 # 1. Creer la machine
 tofu init

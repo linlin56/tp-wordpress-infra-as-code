@@ -45,4 +45,4 @@ Un seul modèle qui lance `deployer.sh` est plus simple : un clic, et pas d'erre
 Mais `deployer.sh` applique avec `-auto-approve` : personne ne valide la création.
 Avec cinq modèles, on lit le plan avant de valider, et on peut relancer une seule étape.
 On voit aussi tout de suite quelle étape a échoué, et chaque modèle n'a que les secrets utiles.
-En échange, il faut lancer cinq tâches dans le bon ordre. Je garde les cinq modèles.
+En échange, il faut lancer cinq tâches dans le bon ordre. Je garde les cinq modèles pour déployer, et `wp-relance-tout` pour remettre en état un site déjà validé.
