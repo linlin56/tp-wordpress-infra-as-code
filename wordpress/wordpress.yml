@@ -10,6 +10,7 @@
     admin_utilisateur: admin
     admin_mdp: "{{ lookup('env', 'ADMIN_MDP') }}"
     admin_mail: admin@lab.example
+    port_public: "{{ 8080 + groups['wordpress'].index(inventory_hostname) }}"
 
   tasks:
     # Verifications
@@ -140,12 +141,15 @@
       when: deja_installe.rc != 0
       no_log: true
 
-    # Acces depuis le reseau de l'ecole
-    - name: Rendre le site visible sur le port 8080 de la plateforme
-      ansible.builtin.command: "{{ playbook_dir }}/exposer.sh {{ hostvars[inventory_hostname].ansible_host }}"
+    # Acces depuis le reseau de l'ecole : 8080 pour wp-01, 8081 pour wp-02...
+    - name: Rendre le site visible sur un port de la plateforme
+      ansible.builtin.command: "{{ playbook_dir }}/exposer.sh {{ hostvars[inventory_hostname].ansible_host }} {{ port_public }}"
       delegate_to: localhost
-      run_once: true
       changed_when: false
+
+    - name: Afficher l'adresse du site
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} : http://10.205.90.100:{{ port_public }}"
 
   handlers:
     - name: Recharger nginx

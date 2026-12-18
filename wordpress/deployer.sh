@@ -18,4 +18,3 @@ ansible-playbook wordpress.yml
 
 # 4. Controler le site
 ./controle.sh
-echo "Site : http://10.205.90.100:8080"

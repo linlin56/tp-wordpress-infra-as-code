@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Redirige le port 8080 de la plateforme vers la machine donnee en parametre
+# Redirige un port de la plateforme vers une machine : ./exposer.sh <ip> <port>
 set -eu
-pkill -f "0.0.0.0:8080" || true
+ip="$1"
+port="$2"
+pkill -f "0.0.0.0:$port:" || true
 sleep 1
-ssh -fN -o ExitOnForwardFailure=yes -L 0.0.0.0:8080:localhost:80 root@"$1" > /dev/null 2>&1
+ssh -fN -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+  -L "0.0.0.0:$port:localhost:80" root@"$ip" > /dev/null 2>&1
