@@ -1,0 +1,126 @@
+- name: Installer WordPress
+  hosts: wordpress
+  vars:
+    titre: "Blog interne"
+    dossier: /var/www/wordpress
+    base_nom: wordpress
+    base_utilisateur: wordpress
+    base_mdp: "MotDePasseBase"
+    admin_utilisateur: admin
+    admin_mdp: "MotDePasseAdmin"
+    admin_mail: admin@lab.example
+
+  tasks:
+    # Paquets
+    - name: Installer nginx, PHP et MariaDB
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - mariadb-server
+          - php-fpm
+          - php-mysql
+          - php-curl
+          - php-gd
+          - php-intl
+          - php-mbstring
+          - php-xml
+          - php-zip
+          - python3-pymysql
+        update_cache: true
+        cache_valid_time: 3600
+
+    # Base de donnees
+    - name: Creer la base
+      community.mysql.mysql_db:
+        name: "{{ base_nom }}"
+        login_unix_socket: /run/mysqld/mysqld.sock
+
+    - name: Creer le compte de la base
+      community.mysql.mysql_user:
+        name: "{{ base_utilisateur }}"
+        password: "{{ base_mdp }}"
+        priv: "{{ base_nom }}.*:ALL"
+        column_case_sensitive: true
+        login_unix_socket: /run/mysqld/mysqld.sock
+
+    # Site nginx
+    - name: Creer le dossier du site
+      ansible.builtin.file:
+        path: "{{ dossier }}"
+        state: directory
+        owner: www-data
+        group: www-data
+
+    - name: Decrire le site dans nginx
+      ansible.builtin.copy:
+        dest: /etc/nginx/sites-available/wordpress
+        content: |
+          server {
+              listen 80;
+              root {{ dossier }};
+              index index.php;
+
+              location / {
+                  try_files $uri $uri/ /index.php?$args;
+              }
+
+              location ~ \.php$ {
+                  include snippets/fastcgi-php.conf;
+                  fastcgi_pass unix:/run/php/php-fpm.sock;
+              }
+          }
+      notify: Recharger nginx
+
+    - name: Activer le site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/wordpress
+        dest: /etc/nginx/sites-enabled/wordpress
+        state: link
+      notify: Recharger nginx
+
+    - name: Desactiver le site par defaut
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Recharger nginx
+
+    # WordPress
+    - name: Installer wp-cli
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+        dest: /usr/local/bin/wp
+        mode: "0755"
+
+    - name: Telecharger WordPress
+      ansible.builtin.command: >
+        runuser -u www-data -- wp core download
+        --path={{ dossier }} --locale=fr_FR
+      args:
+        creates: "{{ dossier }}/wp-settings.php"
+
+    - name: Creer wp-config.php
+      ansible.builtin.command: >
+        runuser -u www-data -- wp config create --path={{ dossier }}
+        --dbname={{ base_nom }} --dbuser={{ base_utilisateur }} --dbpass={{ base_mdp }}
+      args:
+        creates: "{{ dossier }}/wp-config.php"
+
+    - name: Verifier si WordPress est deja installe
+      ansible.builtin.command: runuser -u www-data -- wp core is-installed --path={{ dossier }}
+      register: deja_installe
+      changed_when: false
+      failed_when: false
+
+    - name: Terminer l'installation
+      ansible.builtin.command: >
+        runuser -u www-data -- wp core install --path={{ dossier }}
+        --url=http://{{ ansible_host }} --title="{{ titre }}"
+        --admin_user={{ admin_utilisateur }} --admin_password={{ admin_mdp }}
+        --admin_email={{ admin_mail }} --skip-email
+      when: deja_installe.rc != 0
+
+  handlers:
+    - name: Recharger nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
