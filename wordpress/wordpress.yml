@@ -1,16 +1,29 @@
 - name: Installer WordPress
   hosts: wordpress
+  gather_facts: false
   vars:
     titre: "Blog interne"
     dossier: /var/www/wordpress
     base_nom: wordpress
     base_utilisateur: wordpress
-    base_mdp: "MotDePasseBase"
+    base_mdp: "{{ lookup('env', 'BASE_MDP') }}"
     admin_utilisateur: admin
-    admin_mdp: "MotDePasseAdmin"
+    admin_mdp: "{{ lookup('env', 'ADMIN_MDP') }}"
     admin_mail: admin@lab.example
 
   tasks:
+    # Verifications
+    - name: Verifier que les mots de passe sont fournis
+      ansible.builtin.assert:
+        that:
+          - base_mdp | length > 0
+          - admin_mdp | length > 0
+        fail_msg: "BASE_MDP ou ADMIN_MDP est vide"
+
+    - name: Attendre que SSH reponde
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+
     # Paquets
     - name: Installer nginx, PHP et MariaDB
       ansible.builtin.apt:
@@ -104,6 +117,7 @@
         --dbname={{ base_nom }} --dbuser={{ base_utilisateur }} --dbpass={{ base_mdp }}
       args:
         creates: "{{ dossier }}/wp-config.php"
+      no_log: true
 
     - name: Accepter l'adresse utilisee par le visiteur
       ansible.builtin.lineinfile:
@@ -124,6 +138,14 @@
         --admin_user={{ admin_utilisateur }} --admin_password={{ admin_mdp }}
         --admin_email={{ admin_mail }} --skip-email
       when: deja_installe.rc != 0
+      no_log: true
+
+    # Acces depuis le reseau de l'ecole
+    - name: Rendre le site visible sur le port 8080 de la plateforme
+      ansible.builtin.command: "{{ playbook_dir }}/exposer.sh {{ hostvars[inventory_hostname].ansible_host }}"
+      delegate_to: localhost
+      run_once: true
+      changed_when: false
 
   handlers:
     - name: Recharger nginx

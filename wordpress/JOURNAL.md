@@ -24,3 +24,25 @@ Correction : `count = var.nbWp` et `count.index + 1`.
 Message : `Host key verification failed.`
 Cause : `wp-01` est neuve, la plateforme ne connaît pas encore sa clé SSH.
 Correction : ajouter `StrictHostKeyChecking=accept-new` dans `inventaire.sh`.
+
+## Erreur 6 : mauvais nom de ressource
+Message : `There is no managed resource "wordpress" "web" definition in the root module.`
+Cause : dans `outputs.tf`, j'ai écrit `wordpress.web`. Il faut le type, puis le nom.
+Correction : `opennebula_virtual_machine.wordpress`.
+
+## Erreur 7 : git refuse le dépôt
+Message : `fatal : propriétaire douteux détecté dans le dépôt à '/opt/depot'`
+Cause : j'étais connectée en `debian`, alors que le dépôt appartient à root.
+Correction : passer en root avec `sudo -i`.
+
+## Erreur 8 : disque plein
+Message : `No space left on device`
+Cause : VS Code s'installe dans `/home`, qui ne fait que 81 Mo.
+Correction : déplacer son dossier dans `/opt` et faire un lien.
+
+## Question : un seul modèle ou cinq ?
+Un seul modèle qui lance `deployer.sh` est plus simple : un clic, et pas d'erreur d'ordre.
+Mais `deployer.sh` applique avec `-auto-approve` : personne ne valide la création.
+Avec cinq modèles, on lit le plan avant de valider, et on peut relancer une seule étape.
+On voit aussi tout de suite quelle étape a échoué, et chaque modèle n'a que les secrets utiles.
+En échange, il faut lancer cinq tâches dans le bon ordre. Je garde les cinq modèles.

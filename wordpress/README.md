@@ -8,5 +8,8 @@ En root, sur la plateforme :
 - Controler le site : `./controle.sh`
 - Tout supprimer : `tofu destroy`
 
-Le titre et les mots de passe sont en haut de `wordpress.yml`.
+Le titre est en haut de `wordpress.yml`.
+Les mots de passe ne sont pas dans le depot : ils sont dans Semaphore, et dans `/root/.wordpress-secrets` pour le terminal.
+
+Dans Semaphore, dans l'ordre : `wp-infra`, `wp-inventaire`, `wp-configurer`, `wp-controle`. Pour supprimer : `wp-detruire`.
 Le nombre de machines est dans `variables.tf`.
